@@ -1,0 +1,93 @@
+{% extends "base_layout.html" %}
+
+{% block title %}프로필 수정{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">👤 고객 프로필 정보 수정</h1>
+    <p class="text-muted">대출 심사에 영향을 줄 수 있는 최신 정보를 정확하게 입력해 주세요.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm p-4">
+        <form method="POST" action="{{ url_for('loan.profile_edit') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    {{ form.gender.label(class="form-label") }}
+                    {{ form.gender(class="form-control") }}
+                    {% for error in form.gender.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6 form-group">
+                    {{ form.married.label(class="form-label") }}
+                    {{ form.married(class="form-control") }}
+                    {% for error in form.married.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    {{ form.education.label(class="form-label") }}
+                    {{ form.education(class="form-control") }}
+                    {% for error in form.education.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6 form-group">
+                    {{ form.self_employed.label(class="form-label") }}
+                    {{ form.self_employed(class="form-control") }}
+                    {% for error in form.self_employed.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <hr>
+            
+            <div class="form-group text-right">
+                <a href="{{ url_for('loan.user_dashboard') }}" class="btn btn-secondary">취소</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+    
+    {% if family_members %}
+    <h3 class="mt-5">등록된 가족 구성원 정보</h3>
+    <p class="text-muted">가족 정보 업데이트 기능은 현재 비활성화되어 있습니다.</p>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered">
+            <thead class="thead-light">
+                <tr>
+                    <th>ID</th>
+                    <th>동거 여부</th>
+                    <th>기준일</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in family_members %}
+                <tr>
+                    <td>{{ member.family_cust_id }}</td>
+                    <td>{{ member.living_together }}</td>
+                    <td>{{ member.base_dt.strftime('%Y-%m-%d') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base_layout.html" %}
+
+{% block title %}대출 신청하기{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">💰 신규 대출 신청</h1>
+    <p class="text-muted">신청 내용을 입력하시면, AI 모델이 대출 승인 가능성을 예측하고 전문가의 심사가 진행됩니다.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm p-4">
+        <form method="POST" action="{{ url_for('loan.loan_apply') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    {{ form.applicant_income.label(class="form-label") }}
+                    {{ form.applicant_income(class="form-control", type="number") }}
+                    <small class="form-text text-muted">{{ form.applicant_income.description }}</small>
+                    {% for error in form.applicant_income.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <div class="col-md-6 form-group">
+                    {{ form.coapplicant_income.label(class="form-label") }}
+                    {{ form.coapplicant_income(class="form-control", type="number") }}
+                    {% for error in form.coapplicant_income.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    {{ form.loan_amount.label(class="form-label") }}
+                    {{ form.loan_amount(class="form-control", type="number") }}
+                    <small class="form-text text-muted">{{ form.loan_amount.description }}</small>
+                    {% for error in form.loan_amount.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <div class="col-md-6 form-group">
+                    {{ form.loan_amount_term.label(class="form-label") }}
+                    {{ form.loan_amount_term(class="form-control", type="number") }}
+                    <small class="form-text text-muted">상환 기간을 개월 단위로 입력하세요.</small>
+                    {% for error in form.loan_amount_term.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    {{ form.credit_history.label(class="form-label") }}
+                    {{ form.credit_history(class="form-control") }}
+                    <small class="form-text text-muted">1.00은 신용 기록 양호, 0.00은 신용 기록 불량으로 가정합니다.</small>
+                    {% for error in form.credit_history.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <div class="col-md-6 form-group">
+                    {{ form.property_area.label(class="form-label") }}
+                    {{ form.property_area(class="form-control") }}
+                    {% for error in form.property_area.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="form-group text-right">
+                <a href="{{ url_for('loan.user_dashboard') }}" class="btn btn-secondary">취소</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

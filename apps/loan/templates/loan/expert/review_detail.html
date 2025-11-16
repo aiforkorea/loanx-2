@@ -1,0 +1,105 @@
+{% extends "base_layout.html" %}
+
+{% block title %}대출 심사 상세{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">📋 대출 심사 상세: {{ application.applicant_id }}</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    AI 예측 결과 (Model V{{ prediction.model_version | default('N/A') }})
+                </div>
+                <div class="card-body">
+                    <h5>최종 예측: 
+                        <span class="badge badge-{{ 'success' if prediction.predicted_class == 'Y' else 'danger' }}">
+                            {{ prediction.predicted_class | default('N/A') }} (확률: {{ prediction.prediction_score | default('N/A') | round(4) }})
+                        </span>
+                    </h5>
+                    
+                    <h6 class="mt-4">주요 예측 근거 (XAI)</h6>
+                    {% if prediction and prediction.xai_scores %}
+                        {% set xai_data = prediction.xai_scores | from_json %}
+                        {% set contributions = xai_data.feature_contributions.items() | sort(attribute='1', reverse=true) %}
+                        <ul class="list-group list-group-flush">
+                            {% for name, contribution in contributions | slice(5) %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center p-2">
+                                <span class="text-{{ 'success' if contribution > 0 else 'danger' }} font-weight-bold">
+                                    {{ '▲' if contribution > 0 else '▼' }} {{ name }}
+                                </span>
+                                <small class="text-muted">{{ contribution | round(4) }}</small>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{{ url_for('loan.review_detail', applicant_id=application.applicant_id, view='xai') }}" class="btn btn-sm btn-outline-info mt-3">XAI 전체 보기</a>
+                    {% else %}
+                        <p class="text-muted">AI 예측 설명(XAI) 데이터가 없습니다.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-secondary text-white">
+                    신청자 및 신청 정보
+                </div>
+                <div class="card-body">
+                    <h6>신청자 정보 (CustInfo)</h6>
+                    <table class="table table-sm table-borderless">
+                        <tr><th>신청자 ID</th><td>{{ application.cust_id }}</td><th>결혼 여부</th><td>{{ customer.married | default('N/A') }}</td></tr>
+                        <tr><th>성별</th><td>{{ customer.gender | default('N/A') }}</td><th>자영업 여부</th><td>{{ customer.self_employed | default('N/A') }}</td></tr>
+                    </table>
+
+                    <h6>신청 내역 (LoanApplicantInfo)</h6>
+                    <table class="table table-sm table-bordered">
+                        <tr><th>신청 수입</th><td>{{ "{:,.0f}".format(application.applicant_income) }} KRW</td></tr>
+                        <tr><th>공동 신청 수입</th><td>{{ "{:,.0f}".format(application.coapplicant_income) }} KRW</td></tr>
+                        <tr><th>신청 금액</th><td><strong class="text-primary">{{ "{:,.0f}".format(application.loan_amount) }} KRW</strong></td></tr>
+                        <tr><th>신용 기록</th><td>{{ application.credit_history | default('N/A') }}</td></tr>
+                        <tr><th>주거 지역</th><td>{{ application.property_area | default('N/A') }}</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card shadow-lg p-4 mt-4 border-warning">
+        <h3>✅ 심사 결정</h3>
+        <form method="POST" action="{{ url_for('loan.review_detail', applicant_id=application.applicant_id) }}">
+            {{ form.hidden_tag() }}
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    {{ form.loan_status.label(class="form-label font-weight-bold") }}
+                    {{ form.loan_status(class="form-control form-control-lg") }}
+                    {% for error in form.loan_status.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-8 form-group">
+                    {{ form.expert_notes.label(class="form-label") }}
+                    {{ form.expert_notes(class="form-control", rows="3") }}
+                </div>
+            </div>
+            
+            <div class="text-right mt-3">
+                <a href="{{ url_for('loan.expert_dashboard') }}" class="btn btn-secondary">목록으로</a>
+                {{ form.submit(class="btn btn-warning btn-lg") }}
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

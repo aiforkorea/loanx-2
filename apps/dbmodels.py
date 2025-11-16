@@ -10,6 +10,7 @@ from enum import Enum
 class UserType(enum.Enum):  # 사용자 구분(순서 중요)
     USER = "user"
     EXPERT = "expert"
+    MLOPS = "mlops"    
     ADMIN = "admin"
 
 class UserLogType(enum.Enum):  # 사용자 로그 구분

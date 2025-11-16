@@ -1,0 +1,18 @@
+# apps/loan/data/v1.0.0_train_data.csv
+# Features and Target for initial model training (v1.0.0)
+base_ym,applicant_id,gender,married,family_dependents,education,self_employed,applicant_income,coapplicant_income,loan_amount,loan_amount_term,credit_history,property_area,loan_status
+202301,A-2023-001,Male,No,0,Graduate,No,58490000,0,15000000,360,1.00,Urban,Y
+202301,A-2023-002,Male,Yes,1,Graduate,No,45830000,15000000,12800000,360,1.00,Rural,N
+202301,A-2023-003,Male,Yes,0,Graduate,Yes,30000000,0,6600000,360,1.00,Urban,Y
+202301,A-2023-004,Male,Yes,0,Not Graduate,No,25830000,23580000,12000000,360,1.00,Urban,Y
+202301,A-2023-005,Male,No,0,Graduate,No,60000000,0,14100000,360,1.00,Urban,Y
+202302,A-2023-006,Male,Yes,2,Not Graduate,No,54170000,41960000,26700000,360,1.00,Urban,Y
+202302,A-2023-007,Male,Yes,0,Not Graduate,No,23330000,15160000,9500000,360,1.00,Urban,Y
+202302,A-2023-008,Male,Yes,3+,Graduate,No,30360000,25040000,15800000,360,0.00,Semiurban,N
+202302,A-2023-009,Male,Yes,2,Graduate,No,40060000,15260000,16800000,360,1.00,Urban,Y
+202302,A-2023-010,Female,No,0,Graduate,No,20000000,0,7800000,360,1.00,Semiurban,Y
+202303,A-2023-011,Male,Yes,1,Graduate,No,45000000,25000000,10400000,360,1.00,Urban,Y
+202303,A-2023-012,Male,Yes,2,Graduate,No,60000000,5500000,14000000,360,1.00,Urban,Y
+202303,A-2023-013,Male,Yes,0,Graduate,No,30000000,20000000,9500000,360,0.00,Semiurban,N
+202303,A-2023-014,Male,No,0,Graduate,No,18000000,0,6000000,360,1.00,Urban,Y
+202303,A-2023-015,Male,Yes,3+,Not Graduate,No,12841000,10980000,28000000,360,1.00,Semiurban,Y

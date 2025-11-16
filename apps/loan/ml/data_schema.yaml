@@ -1,0 +1,46 @@
+# apps/loan/ml/data_schema.yaml
+
+# 학습 및 서비스에 사용되는 특징(Feature)과 목표(Target) 변수의 스키마 정의
+
+target: 
+  name: loan_status
+  dtype: str
+  allowed_values: ['Y', 'N']
+
+features:
+  # 카테고리형 특징 (범주형)
+  categorical:
+    - name: gender
+      allowed_values: ['Male', 'Female']
+    - name: married
+      allowed_values: ['Yes', 'No']
+    - name: education
+      allowed_values: ['Graduate', 'Not Graduate']
+    - name: self_employed
+      allowed_values: ['Yes', 'No']
+    - name: property_area
+      allowed_values: ['Urban', 'Rural', 'Semiurban']
+    # '3+' 처리는 preprocessor에서 수행되므로 원본 컬럼 정의만 명시
+    - name: family_dependents
+      allowed_values: ['0', '1', '2', '3+']
+  
+  # 수치형 특징 (Numerical)
+  numerical:
+    - name: applicant_income
+      dtype: int
+      range: [0, 99999999] # 상한/하한 예시
+    - name: coapplicant_income
+      dtype: int
+      range: [0, 50000000]
+    - name: loan_amount
+      dtype: int
+      range: [100000, 50000000]
+    - name: loan_amount_term
+      dtype: int
+      range: [12, 480]
+  
+  # 통과 특징 (Passthrough - 전처리 없이 사용)
+  passthrough:
+    - name: credit_history
+      dtype: float
+      range: [0.00, 1.00]

@@ -1,0 +1,98 @@
+{% extends "base_layout.html" %}
+{% from "_macros.html" import render_pagination %}
+
+{% block title %}전문가 심사 대시보드{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">🧐 심사 전문가 대시보드</h1>
+    <p class="text-muted">대출 신청 심사 및 시스템 관리 요약을 확인합니다.</p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">총 신청 건수</h5>
+                    <p class="card-text display-4">{{ total_applications | default(0) | format_number }}건</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">총 승인 건수</h5>
+                    <p class="card-text display-4">{{ total_approved | default(0) | format_number }}건</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">총 연체 계좌</h5>
+                    <p class="card-text display-4">{{ total_default | default(0) | format_number }}건</p>
+                    <a href="{{ url_for('loan.default_register') }}" class="btn btn-sm btn-light mt-2">연체 계좌 관리</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="mb-3">⏳ 심사 대기 목록</h2>
+    
+    <div class="table-responsive">
+        {% if pending_applications.items %}
+        <table class="table table-striped table-hover table-bordered">
+            <thead class="thead-dark">
+                <tr>
+                    <th>신청일</th>
+                    <th>신청 ID</th>
+                    <th>신청자 ID</th>
+                    <th>신청 금액 (KRW)</th>
+                    <th>신청 기간 (개월)</th>
+                    <th>신용 기록</th>
+                    <th>심사</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in pending_applications.items %}
+                <tr>
+                    <td>{{ app.applicant_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ app.applicant_id }}</td>
+                    <td>{{ app.cust_id }}</td>
+                    <td>{{ "{:,.0f}".format(app.loan_amount) }}</td>
+                    <td>{{ app.loan_amount_term }}</td>
+                    <td>
+                        {% if app.credit_history == 1.00 %}
+                            <span class="badge badge-success">양호</span>
+                        {% else %}
+                            <span class="badge badge-danger">불량</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('loan.review_detail', applicant_id=app.applicant_id) }}" class="btn btn-sm btn-warning">심사 시작</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-success">
+            현재 심사 대기 중인 대출 신청이 없습니다.
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if pending_applications and pending_applications.pages > 1 %}
+        {% set filtered_args = {} %}
+        {{ render_pagination(pending_applications, 'loan.expert_dashboard', filtered_args, 'page') }}
+    {% endif %}
+
+</div>
+{% endblock %}

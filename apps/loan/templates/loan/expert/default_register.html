@@ -1,0 +1,88 @@
+{% extends "base_layout.html" %}
+
+{% block title %}연체 계좌 관리{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">🚨 연체 계좌 정보 등록 및 관리</h1>
+    <p class="text-muted">대출 계좌의 연체 상태(Default) 정보를 등록/수정하여 ML 학습 데이터셋 구축에 활용합니다.</p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm p-4">
+                <h4 class="mb-3">계좌 상태 등록/수정</h4>
+                <form method="POST" action="{{ url_for('loan.default_register') }}">
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-group">
+                        {{ form.loan_account_id.label(class="form-label") }}
+                        {{ form.loan_account_id(class="form-control", placeholder="대출 계좌 고유 ID (최대 12자리)") }}
+                        {% for error in form.loan_account_id.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.loan_default.label(class="form-label") }}
+                        {{ form.loan_default(class="form-control") }}
+                        {% for error in form.loan_default.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    
+                    {{ form.submit(class="btn btn-danger mt-3") }}
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-7 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-warning text-dark">
+                    최근 등록/수정된 연체 계좌 (Top 10)
+                </div>
+                <div class="card-body">
+                    {% if recent_defaults %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>계좌 ID</th>
+                                    <th>연체 여부</th>
+                                    <th>등록일</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for account in recent_defaults %}
+                                <tr>
+                                    <td><code>{{ account.loan_account_id }}</code></td>
+                                    <td>
+                                        <span class="badge badge-{{ 'danger' if account.loan_default == 'Yes' else 'success' }}">
+                                            {{ '연체' if account.loan_default == 'Yes' else '정상' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ account.registration_date.strftime('%Y-%m-%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">등록된 연체 계좌 정보가 없습니다.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <a href="{{ url_for('loan.expert_dashboard') }}" class="btn btn-secondary mt-3">대시보드로 돌아가기</a>
+
+</div>
+{% endblock %}

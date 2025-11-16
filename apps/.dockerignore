@@ -1,0 +1,25 @@
+# Python 관련 무시 파일
+*.pyc
+*.log
+.mypy_cache/
+.pytest_cache/
+.tox/
+venv/
+__pycache__/
+
+# Git 및 IDE 관련 무시 파일
+.git
+.gitignore
+.vscode/
+.idea/
+
+# 대규모 데이터 및 모델 학습 관련 파일 (프로덕션 런타임에 필요 없는 파일)
+# 학습 데이터셋 (DataOps)
+data/
+
+# 대규모 모델 학습 기록 (MLOps/Experiment Tracking)
+notebooks/
+experiments/
+
+# 환경 설정 파일 (보안 상)
+.env

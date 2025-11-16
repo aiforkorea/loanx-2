@@ -61,7 +61,7 @@ def create_app():   # factory 함수
     from .match import match            
     from .iris import iris    
     from .dashboard import dashboard    
-    from .loan import loan    # 최초에는 오류 발생
+    from .loan import loan   
 
     app.register_blueprint(main)
     app.register_blueprint(auth, url_prefix="/auth")

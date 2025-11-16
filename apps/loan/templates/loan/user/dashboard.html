@@ -1,0 +1,105 @@
+{% extends "base_layout.html" %}
+{% from "_macros.html" import render_pagination %}
+
+{% block title %}마이 대시보드{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">🏠 {{ current_user.username }} 님, 마이 대시보드</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm mb-5">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            고객 프로필 정보
+            <a href="{{ url_for('loan.profile_edit') }}" class="btn btn-sm btn-light">프로필 수정</a>
+        </div>
+        <div class="card-body">
+            {% if profile %}
+            <table class="table table-sm table-bordered">
+                <tr>
+                    <th scope="row">성별</th>
+                    <td>{{ profile.gender | default('N/A') }}</td>
+                    <th scope="row">결혼 여부</th>
+                    <td>{{ profile.married | default('N/A') }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">교육 수준</th>
+                    <td>{{ profile.education | default('N/A') }}</td>
+                    <th scope="row">자영업 여부</th>
+                    <td>{{ profile.self_employed | default('N/A') }}</td>
+                </tr>
+            </table>
+            {% else %}
+            <div class="alert alert-warning">
+                프로필 정보가 등록되지 않았습니다. 지금 <a href="{{ url_for('loan.profile_edit') }}">수정</a>해 주세요.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <h2 class="mb-3 d-flex justify-content-between align-items-center">
+        대출 신청 내역
+        <a href="{{ url_for('loan.loan_apply') }}" class="btn btn-success">신규 대출 신청</a>
+    </h2>
+    
+    <div class="table-responsive">
+        {% if applications %}
+        <table class="table table-striped table-hover table-bordered">
+            <thead class="thead-dark">
+                <tr>
+                    <th>신청일</th>
+                    <th>신청 ID</th>
+                    <th>신청 금액 (KRW)</th>
+                    <th>AI 예측</th>
+                    <th>심사 상태</th>
+                    <th>상세 보기</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications.items %}
+                <tr>
+                    <td>{{ app.applicant_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ app.applicant_id }}</td>
+                    <td>{{ "{:,.0f}".format(app.loan_amount) }}</td>
+                    <td>
+                        {% set pred = results.get(app.applicant_id) %}
+                        {% if pred == 'Y' %}
+                            <span class="badge badge-success">승인 가능</span>
+                        {% elif pred == 'N' %}
+                            <span class="badge badge-danger">거절 위험</span>
+                        {% else %}
+                            <span class="badge badge-secondary">{{ pred }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% set status_class = {'심사대기': 'warning', '심사중': 'info', '승인': 'success', '거절': 'danger'}.get(app.loan_status, 'secondary') %}
+                        <span class="badge badge-{{ status_class }}">
+                            {{ app.loan_status }}
+                        </span>
+                    </td>
+                    <td><a href="#" class="btn btn-sm btn-info">상세</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">
+            아직 대출 신청 내역이 없습니다.
+        </div>
+        {% endif %}
+    </div>
+
+    {% if applications and applications.pages > 1 %}
+        {% set filtered_args = {} %}
+        {{ render_pagination(applications, 'loan.user_dashboard', filtered_args, 'page') }}
+    {% endif %}
+
+</div>
+{% endblock %}

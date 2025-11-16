@@ -1,0 +1,62 @@
+{% extends "base_layout.html" %}
+
+{% block title %}모델 학습 및 실험 로그{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">📜 모델 학습 및 실험 로그</h1>
+    <p class="text-muted">모델 관리 시스템에 기록된 과거 학습 실행 기록 (하이퍼파라미터, 성능, 데이터 소스).</p>
+    
+    <a href="{{ url_for('loan.mlops_dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3">대시보드로 돌아가기</a>
+
+    {% if experiment_logs %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>타임스탬프</th>
+                        <th>버전 태그</th>
+                        <th>모델 타입</th>
+                        <th>훈련 건수</th>
+                        <th>정확도 (Test)</th>
+                        <th>F1 Score (Test)</th>
+                        <th>소요 시간 (초)</th>
+                        <th>설명</th>
+                        <th>배포 상태</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in experiment_logs | reverse %}
+                    <tr>
+                        <td>{{ log.timestamp | default('N/A') }}</td>
+                        <td><strong>{{ log.version_tag | default('N/A') }}</strong></td>
+                        <td>{{ log.model_type | default('N/A') }}</td>
+                        <td>{{ log.training_size | default('N/A') }}</td>
+                        <td>{{ log.accuracy | default('N/A') | round(4) }}</td>
+                        <td>
+                            <span class="badge badge-{{ 'success' if log.accuracy > 0.85 else 'warning' }}">
+                                {{ log.f1_score | default('N/A') | round(4) }}
+                            </span>
+                        </td>
+                        <td>{{ log.duration_seconds | default('N/A') | round(2) }}</td>
+                        <td>{{ log.description | default('N/A') }}</td>
+                        <td>
+                            {% if log.version_tag == current_version %}
+                                <span class="badge badge-primary">ACTIVE</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Archive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            아직 기록된 모델 실험 로그가 없습니다.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

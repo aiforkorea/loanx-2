@@ -1,0 +1,80 @@
+{% extends "base_layout.html" %}
+
+{% block title %}예측 설명 가능성 (XAI){% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">🔍 AI 예측 상세 설명 (XAI)</h1>
+    <h3 class="text-secondary">신청 ID: {{ loan_result.applicant_id | default('N/A') }}</h3>
+    
+    {% if loan_result %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <div class="row">
+                    <div class="col">
+                        최종 예측: 
+                        <span class="badge badge-{{ 'success' if loan_result.predicted_class == 'Y' else 'danger' }}">
+                            {{ loan_result.predicted_class | default('N/A') }}
+                        </span>
+                    </div>
+                    <div class="col">
+                        확률: <strong>{{ loan_result.prediction_score | default('N/A') | round(4) }}</strong>
+                    </div>
+                    <div class="col">
+                        모델 버전: <strong>{{ loan_result.model_version | default('N/A') }}</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <p><strong>AI 설명 목표:</strong> 예측된 결과를 도출하는 데 각 입력 특징(Feature)이 얼마나 긍정적 또는 부정적으로 기여했는지 보여줍니다.</p>
+
+                {% if xai_explanation %}
+                    <h5 class="mt-4">특징별 예측 기여도 (SHAP 값)</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>특징 (Feature Name)</th>
+                                    <th>기여도 (SHAP Value)</th>
+                                    <th>영향 (긍정/부정)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for name, contribution in xai_explanation.feature_contributions.items() %}
+                                    {% set sign = 'positive' if contribution > 0 else 'negative' %}
+                                    <tr>
+                                        <td><code>{{ name }}</code></td>
+                                        <td>{{ contribution | round(4) }}</td>
+                                        <td class="text-{{ 'success' if sign == 'positive' else 'danger' }}">
+                                            {% if sign == 'positive' %}
+                                                ▲ (승인 확률 증가)
+                                            {% else %}
+                                                ▼ (승인 확률 감소)
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <p class="text-muted small mt-3">
+                        **참고:** SHAP 값의 절대값이 클수록 예측에 미치는 영향이 큽니다. 양수(+)는 승인(Y) 예측에 기여, 음수(-)는 거절(N) 예측에 기여합니다.
+                    </p>
+                {% else %}
+                    <div class="alert alert-warning">
+                        이 예측에 대한 XAI 설명 데이터가 저장되지 않았거나, 로드 중 오류가 발생했습니다.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-danger">
+            요청하신 ID에 해당하는 대출 예측 결과(LoanResult)를 찾을 수 없습니다.
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('loan.mlops_dashboard') }}" class="btn btn-outline-primary">MLOps 대시보드로 돌아가기</a>
+    {# Expert가 보는 경우 Expert Dashboard로 돌아가는 버튼이 필요함 #}
+</div>
+{% endblock %}
