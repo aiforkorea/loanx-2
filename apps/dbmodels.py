@@ -85,6 +85,8 @@ class User(db.Model, UserMixin):
         return check_password_hash(self.password_hash, password)
     def is_admin(self):
         return self.user_type == UserType.ADMIN
+    def is_mlops(self):
+        return self.user_type == UserType.MLOPS
     def is_expert(self):
         return self.user_type == UserType.EXPERT
     def is_user(self):

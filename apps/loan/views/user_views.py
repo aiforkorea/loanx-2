@@ -11,6 +11,7 @@ from ..dbmodels import CustInfo, FamilyInfo, LoanApplicantInfo, LoanResult
 from ..forms import CustInfoForm, LoanApplyForm
 from apps.extensions import db
 from apps.dbmodels import User
+from apps.decorators import user_required
 
 # 사용자 역할 확인 유틸리티 (User 모델에 is_user() 메서드가 있다고 가정)
 def role_required(role_name):
@@ -28,7 +29,8 @@ def role_required(role_name):
 
 @loan.route('/dashboard', methods=['GET'])
 @login_required
-@role_required('USER')
+@user_required
+#@role_required('USER')
 def user_dashboard():
     """고객 대시보드: 자신의 정보와 신청 내역 요약"""
     cust_id = current_user.id
@@ -52,7 +54,8 @@ def user_dashboard():
 
 @loan.route('/profile/edit', methods=['GET', 'POST'])
 @login_required
-@role_required('USER')
+@user_required
+#@role_required('USER')
 def profile_edit():
     """고객 기본 정보 (CustInfo, FamilyInfo) 생성 및 수정"""
     form = CustInfoForm()
@@ -102,7 +105,8 @@ def profile_edit():
 
 @loan.route('/apply', methods=['GET', 'POST'])
 @login_required
-@role_required('USER')
+@user_required
+#@role_required('USER')
 def loan_apply():
     """대출 신청 (LoanApplicantInfo) 생성"""
     form = LoanApplyForm()

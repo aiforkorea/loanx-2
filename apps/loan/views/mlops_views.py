@@ -3,6 +3,8 @@
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required
 from sqlalchemy import func
+
+from apps.decorators import mlops_required
 from .. import loan
 from ..dbmodels import IneligibleLoanModelFeaturesTarget, LoanResult
 from ..forms import MLDataUploadForm, ModelVersionForm
@@ -21,7 +23,8 @@ from .user_views import role_required
 
 @loan.route('/mlops/dashboard', methods=['GET'])
 @login_required
-@role_required('MLOPS')
+@mlops_required
+#@role_required('MLOPS')
 def mlops_dashboard():
     """MLOps 대시보드: 모델 상태, 데이터 상태, 모니터링 요약"""
     
@@ -50,7 +53,8 @@ def mlops_dashboard():
 
 @loan.route('/mlops/data/manage', methods=['GET', 'POST'])
 @login_required
-@role_required('MLOPS')
+@mlops_required
+#@role_required('MLOPS')
 def data_manage():
     """ML 학습 데이터 (IneligibleLoanModelFeaturesTarget) 관리 (C, R, U, D)"""
     upload_form = MLDataUploadForm()
@@ -91,7 +95,8 @@ def data_manage():
 
 @loan.route('/mlops/model/train', methods=['POST'])
 @login_required
-@role_required('MLOPS')
+@mlops_required
+#@role_required('MLOPS')
 def model_train():
     """모델 재학습 트리거 (CT)"""
     form = ModelVersionForm()
@@ -111,7 +116,8 @@ def model_train():
 
 @loan.route('/mlops/model/deploy', methods=['POST'])
 @login_required
-@role_required('MLOPS')
+@mlops_required
+#@role_required('MLOPS')
 def model_deploy():
     """모델 배포 (CI/CD)"""
     form = ModelVersionForm()

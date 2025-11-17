@@ -3,6 +3,8 @@
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required
 from sqlalchemy import func
+
+from apps.decorators import expert_required
 from .. import loan
 from ..dbmodels import LoanApplicantInfo, LoanDefaultAccount, LoanResult
 from ..forms import LoanReviewForm, DefaultAccountForm
@@ -12,7 +14,8 @@ from .user_views import role_required
 
 @loan.route('/expert/dashboard', methods=['GET'])
 @login_required
-@role_required('EXPERT')
+@expert_required
+#@role_required('EXPERT')
 def expert_dashboard():
     """전문가 대시보드: 심사 대기 목록 및 요약 정보"""
     
@@ -32,7 +35,8 @@ def expert_dashboard():
 
 @loan.route('/expert/review/<applicant_id>', methods=['GET', 'POST'])
 @login_required
-@role_required('EXPERT')
+@expert_required
+#@role_required('EXPERT')
 def review_detail(applicant_id):
     """대출 신청 심사 상세 (R, U)"""
     application = LoanApplicantInfo.query.filter_by(applicant_id=applicant_id).first_or_404()
@@ -66,7 +70,8 @@ def review_detail(applicant_id):
 
 @loan.route('/expert/default/register', methods=['GET', 'POST'])
 @login_required
-@role_required('EXPERT')
+@expert_required
+#@role_required('EXPERT')
 def default_register():
     """연체 계좌 (LoanDefaultAccount) 생성 및 수정 (C, U)"""
     form = DefaultAccountForm()

@@ -24,3 +24,25 @@ def expert_required(f):
             return redirect(url_for('main.index'))
         return f(*args, **kwargs)
     return decorated_function
+
+# mlops 전문가 권한 확인 데코레이터
+# 추가
+def mlops_required(f):
+    @functools.wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or not current_user.is_mlops():
+            flash('MLOPS 111 권한이 필요합니다.', 'danger')
+            return redirect(url_for('main.index'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+# user 권한 확인 데코레이터
+# 추가
+def user_required(f):
+    @functools.wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or not current_user.is_user():
+            flash('user 000 권한이 필요합니다.', 'danger')
+            return redirect(url_for('main.index'))
+        return f(*args, **kwargs)
+    return decorated_function
